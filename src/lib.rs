@@ -9,6 +9,7 @@
 //!
 
 pub mod spk;
+pub mod time;
 
 /// Everything that can go wrong in Umbra.
 #[derive(Debug, thiserror::Error)]
