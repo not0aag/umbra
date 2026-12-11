@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="250" viewBox="0 0 1280 250">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9a9ca3"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="250" rx="10" fill="#202126"/>
+  <g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" fill="#e6e6e6" text-anchor="middle">
+    <text x="438" y="34" font-size="15" fill="#9a9ca3">once per eclipse</text>
+    <text x="1086" y="34" font-size="15" fill="#9a9ca3">as many times as you like</text>
+    <line x1="24" y1="46" x2="852" y2="46" stroke="#3a3c43"/>
+    <line x1="888" y1="46" x2="1284" y2="46" stroke="#3a3c43"/>
+    <g>
+      <rect x="24" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#3a3c43"/>
+      <text x="114" y="100" font-size="17" font-weight="600">JPL file</text>
+      <text x="114" y="134" font-size="13" fill="#9a9ca3">NASA's binary</text>
+      <text x="114" y="154" font-size="13" fill="#9a9ca3">ephemeris, read</text>
+      <text x="114" y="174" font-size="13" fill="#9a9ca3">byte by byte</text>
+    </g>
+    <g>
+      <rect x="240" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#3a3c43"/>
+      <text x="330" y="100" font-size="17" font-weight="600">Sun and Moon</text>
+      <text x="330" y="134" font-size="13" fill="#9a9ca3">positions, corrected</text>
+      <text x="330" y="154" font-size="13" fill="#9a9ca3">for light travel</text>
+      <text x="330" y="174" font-size="13" fill="#9a9ca3">time and aberration</text>
+    </g>
+    <g>
+      <rect x="456" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#3a3c43"/>
+      <text x="546" y="100" font-size="17" font-weight="600">Earth's tilt</text>
+      <text x="546" y="134" font-size="13" fill="#9a9ca3">precession, nutation</text>
+      <text x="546" y="154" font-size="13" fill="#9a9ca3">and spin, checked</text>
+      <text x="546" y="174" font-size="13" fill="#9a9ca3">against ERFA</text>
+    </g>
+    <g>
+      <rect x="672" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#E69F00"/>
+      <text x="762" y="100" font-size="17" font-weight="600">The shadow</text>
+      <text x="762" y="134" font-size="13" fill="#9a9ca3">8 numbers that</text>
+      <text x="762" y="154" font-size="13" fill="#9a9ca3">describe the shadow,</text>
+      <text x="762" y="174" font-size="13" fill="#9a9ca3">fitted to 2 cm</text>
+    </g>
+    <g>
+      <rect x="888" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#56B4E9"/>
+      <text x="978" y="100" font-size="17" font-weight="600">Your town</text>
+      <text x="978" y="134" font-size="13" fill="#9a9ca3">contact times,</text>
+      <text x="978" y="154" font-size="13" fill="#9a9ca3">how much of the Sun</text>
+      <text x="978" y="174" font-size="13" fill="#9a9ca3">is hidden</text>
+    </g>
+    <g>
+      <rect x="1104" y="66" width="180" height="150" rx="8" fill="#2a2b31" stroke="#56B4E9"/>
+      <text x="1194" y="100" font-size="17" font-weight="600">The path</text>
+      <text x="1194" y="134" font-size="13" fill="#9a9ca3">central line, both</text>
+      <text x="1194" y="154" font-size="13" fill="#9a9ca3">limits, width and</text>
+      <text x="1194" y="174" font-size="13" fill="#9a9ca3">duration</text>
+    </g>
+    <line x1="208" y1="141" x2="236" y2="141" stroke="#9a9ca3" stroke-width="2" marker-end="url(#head)"/>
+    <line x1="424" y1="141" x2="452" y2="141" stroke="#9a9ca3" stroke-width="2" marker-end="url(#head)"/>
+    <line x1="640" y1="141" x2="668" y2="141" stroke="#9a9ca3" stroke-width="2" marker-end="url(#head)"/>
+    <line x1="856" y1="141" x2="884" y2="141" stroke="#9a9ca3" stroke-width="2" marker-end="url(#head)"/>
+    <path d="M856,170 L870,170 L870,232 L1194,232 L1194,220" fill="none" stroke="#9a9ca3" stroke-width="2" marker-end="url(#head)"/>
+  </g>
+</svg>
