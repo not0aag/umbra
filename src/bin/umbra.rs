@@ -13,6 +13,21 @@ use umbra::spk::Spk;
 use umbra::time::{DeltaT, Ut};
 use umbra::{Error, geojson, render};
 
+/// Like `println!`, but a closed pipe (`umbra list | head`) ends the program quietly instead of
+/// panicking, as other command line tools do.
+macro_rules! out {
+    ($($arg:tt)*) => {{
+        use std::io::Write as _;
+        if let Err(e) = writeln!(std::io::stdout().lock(), $($arg)*) {
+            if e.kind() == std::io::ErrorKind::BrokenPipe {
+                std::process::exit(0);
+            }
+            eprintln!("umbra: cannot write output: {e}");
+            std::process::exit(1);
+        }
+    }};
+}
+
 /// Solar eclipse paths and local circumstances, computed from a JPL DE
 /// planetary ephemeris.
 #[derive(Parser)]
@@ -165,7 +180,7 @@ fn find(common: &Common, eph: &Ephemeris, date: &str) -> Result<Found, Error> {
 
 fn print_json(v: &impl serde::Serialize) -> Result<(), Error> {
     let s = serde_json::to_string_pretty(v).map_err(|e| Error::Io(e.to_string()))?;
-    println!("{s}");
+    out!("{s}");
     Ok(())
 }
 
@@ -241,7 +256,7 @@ fn run(cli: &Cli) -> Result<(), Error> {
                 return print_json(&found.iter().map(|f| &f.greatest).collect::<Vec<_>>());
             }
             for f in &found {
-                println!("{}", summary(&f.greatest));
+                out!("{}", summary(&f.greatest));
             }
         }
         Command::Elements { date } => {
@@ -250,21 +265,22 @@ fn run(cli: &Cli) -> Result<(), Error> {
             if c.json {
                 return print_json(b);
             }
-            println!(
+            out!(
                 "Besselian elements, t in hours from {} TT (ΔT = {:.1} s)",
                 Ut(b.t0.0),
                 b.delta_t
             );
-            println!(
+            out!(
                 "valid for |t| ≤ {} h; largest fit error {:.1e} Earth radii",
-                b.span_hours, b.max_residual
+                b.span_hours,
+                b.max_residual
             );
             let show = |name: &str, p: &umbra::besselian::Poly, deg: bool| {
                 let k = if deg { 180.0 / std::f64::consts::PI } else { 1.0 };
                 let terms: Vec<String> = p.0.iter().take(4).map(|v| format!("{:>+15.8}", v * k)).collect();
-                println!("{name:<8}{}", terms.join(""));
+                out!("{name:<8}{}", terms.join(""));
             };
-            println!("{:<8}{:>15}{:>15}{:>15}{:>15}", "", "t^0", "t^1", "t^2", "t^3");
+            out!("{:<8}{:>15}{:>15}{:>15}{:>15}", "", "t^0", "t^1", "t^2", "t^3");
             show("x", &b.x, false);
             show("y", &b.y, false);
             show("d (°)", &b.d, true);
@@ -273,7 +289,7 @@ fn run(cli: &Cli) -> Result<(), Error> {
             show("l2", &b.l2, false);
             show("tan f1", &b.tan_f1, false);
             show("tan f2", &b.tan_f2, false);
-            println!("(degree-{} fit; all terms are in --json)", umbra::besselian::DEGREE);
+            out!("(degree-{} fit; all terms are in --json)", umbra::besselian::DEGREE);
         }
         Command::Where { date, lat, lon, height } => {
             let f = find(c, &eph, date)?;
@@ -282,9 +298,9 @@ fn run(cli: &Cli) -> Result<(), Error> {
             if c.json {
                 return print_json(&local);
             }
-            println!("{}", summary(&f.greatest));
+            out!("{}", summary(&f.greatest));
             match local {
-                None => println!(
+                None => out!(
                     "Not eclipsed at {}.",
                     place(LatLon {
                         lat: obs.lat_deg,
@@ -313,18 +329,26 @@ fn run(cli: &Cli) -> Result<(), Error> {
             if c.json {
                 return print_json(&rows);
             }
-            println!("{}", summary(&f.greatest));
+            out!("{}", summary(&f.greatest));
             if rows.is_empty() {
-                println!("No central path: the shadow axis misses the Earth.");
+                out!("No central path: the shadow axis misses the Earth.");
                 return Ok(());
             }
-            println!(
+            out!(
                 "{:<12}{:<24}{:<24}{:<24}{:>7}{:>5}{:>5}{:>7}{:>11}",
-                "UT", "northern limit", "southern limit", "central line", "ratio", "alt", "az", "width", "duration"
+                "UT",
+                "northern limit",
+                "southern limit",
+                "central line",
+                "ratio",
+                "alt",
+                "az",
+                "width",
+                "duration"
             );
             let pos = |p: Option<LatLon>| p.map_or_else(|| "-".to_string(), place);
             for r in rows {
-                println!(
+                out!(
                     "{:<12}{:<24}{:<24}{:<24}{:>7.4}{:>5.0}{:>5.0}{:>7}{:>11}",
                     clock(r.ut),
                     pos(r.north),
@@ -384,7 +408,7 @@ fn print_local(l: &Circumstances) {
         LocalKind::Total => "total",
         LocalKind::Annular => "annular",
     };
-    println!(
+    out!(
         "At {}: {kind} eclipse, magnitude {:.3}, {:.1}% of the Sun covered",
         place(LatLon {
             lat: l.observer.lat_deg,
@@ -405,7 +429,7 @@ fn print_local(l: &Circumstances) {
             } else {
                 ""
             };
-            println!(
+            out!(
                 "  {name:<24}{} UT   Sun alt {:>5.1}°  az {:>5.1}°{below}",
                 clock(e.ut),
                 e.sun_altitude_deg,
@@ -419,6 +443,6 @@ fn print_local(l: &Circumstances) {
     ev(&format!("{phase} ends (C3)"), l.c3);
     ev("partial ends (C4)", l.c4);
     if let Some(d) = l.central_duration_s {
-        println!("  {phase} lasts {}", duration(d));
+        out!("  {phase} lasts {}", duration(d));
     }
 }
