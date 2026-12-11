@@ -8,6 +8,8 @@
 //! and the central line and limits of the path of totality or annularity.
 //!
 
+pub mod besselian;
+pub mod ephemeris;
 pub mod frames;
 pub mod geo;
 pub mod roots;
