@@ -15,6 +15,7 @@ pub mod geo;
 pub mod local;
 pub mod path;
 pub mod roots;
+pub mod search;
 pub mod spk;
 pub mod time;
 
