@@ -232,11 +232,33 @@ fn crosses(points: &[LatLon]) -> bool {
 /// Levels drawn and their colours (light to dark, so deeper reads darker).
 const LEVELS: [(f64, &str); 4] = [(0.2, "#f6d7a7"), (0.4, "#f2b366"), (0.6, "#e98b2a"), (0.8, "#c8611a")];
 
+/// SVG path data for a line through `pts`. Each point after the first is moved by a multiple of
+/// 360° of longitude to the copy nearest the one before it, so a line that crosses the edge of
+/// the window runs off the map instead of jumping back across it. If the line leaves the window,
+/// a second copy shifted by 360° is drawn so the part that wraps shows up on the other side.
 fn polyline(pr: &Projection, pts: impl Iterator<Item = (f64, f64)>) -> String {
+    let mut unwrapped: Vec<(f64, f64)> = Vec::new();
+    for (lon, lat) in pts {
+        let lon = match unwrapped.last() {
+            None => (lon - pr.lon_min).rem_euclid(360.0) + pr.lon_min,
+            Some(&(prev, _)) => prev + ((lon - prev + 180.0).rem_euclid(360.0) - 180.0),
+        };
+        unwrapped.push((lon, lat));
+    }
+    let lon_max = pr.lon_min + 360.0;
+    let shifts: &[f64] = if unwrapped.iter().any(|p| p.0 > lon_max) {
+        &[0.0, -360.0]
+    } else if unwrapped.iter().any(|p| p.0 < pr.lon_min) {
+        &[0.0, 360.0]
+    } else {
+        &[0.0]
+    };
     let mut d = String::new();
-    for (k, (lon, lat)) in pts.enumerate() {
-        let (x, y) = pr.xy(lon, lat);
-        let _ = write!(d, "{}{x:.1},{y:.1}", if k == 0 { "M" } else { "L" });
+    for shift in shifts {
+        for (k, (lon, lat)) in unwrapped.iter().enumerate() {
+            let (x, y) = pr.raw(lon + shift, *lat);
+            let _ = write!(d, "{}{x:.1},{y:.1}", if k == 0 { "M" } else { "L" });
+        }
     }
     d
 }
@@ -456,6 +478,28 @@ mod tests {
                 assert!((r - 5.0).abs() < 0.2, "point at radius {r}");
             }
         }
+    }
+
+    #[test]
+    fn a_line_across_the_window_edge_does_not_jump_across_the_map() {
+        let pr = Projection {
+            lon_min: -170.0,
+            lat_max: 85.0,
+            scale: 2.0,
+            cos0: 1.0,
+            top: 0.0,
+        };
+        let d = polyline(&pr, [(-170.5, 70.0), (-169.5, 70.0)].into_iter());
+        let xs: Vec<f64> = d
+            .split(['M', 'L'])
+            .filter(|p| !p.is_empty())
+            .map(|p| p.split(',').next().and_then(|x| x.parse().ok()).unwrap_or(f64::NAN))
+            .collect();
+        // Two copies of a two-point line, each about 2 px long, one at each edge of the map.
+        assert_eq!(xs.len(), 4);
+        assert!((xs[1] - xs[0]).abs() < 3.0, "{d}");
+        assert!((xs[3] - xs[2]).abs() < 3.0, "{d}");
+        assert!(xs[0] > 700.0 && xs[2] < 2.0, "{d}");
     }
 
     #[test]
