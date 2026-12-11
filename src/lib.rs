@@ -8,6 +8,7 @@
 //! and the central line and limits of the path of totality or annularity.
 //!
 
+pub mod frames;
 pub mod spk;
 pub mod time;
 
