@@ -13,6 +13,7 @@ pub mod ephemeris;
 pub mod frames;
 pub mod geo;
 pub mod local;
+pub mod path;
 pub mod roots;
 pub mod spk;
 pub mod time;
