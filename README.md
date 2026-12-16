@@ -14,6 +14,8 @@
   <img src="docs/img/numbers.svg" alt="0.13 km worst path point against NASA's 2017 table, which used the same JPL ephemeris; 22 of 22 eclipses of 2021 to 2030 given the right type; 2.7 s worst contact time against the U.S. Naval Observatory; 75 ms to find all 32 eclipses of 2017 to 2030" width="100%">
 </p>
 
+<p align="center"><b><a href="https://not0aag.github.io/try/umbra">Try it in your browser</a></b>: pick an eclipse and a spot on the map, and this library, compiled to WebAssembly, works out the contact times in the page.</p>
+
 Umbra predicts solar eclipses. Give it a date and a place and it tells you when the Moon starts
 to cover the Sun, how much of it is hidden, whether you are inside the path of totality, and to
 the second when it gets dark. Give it a date alone and it draws the path across the Earth.
